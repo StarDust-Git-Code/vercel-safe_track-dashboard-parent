@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
+  Alert,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -21,7 +22,7 @@ import Input from '../../components/ui/Input';
 type Props = { navigation: NativeStackNavigationProp<AuthStackParamList, 'SignUp'> };
 
 export default function SignUpScreen({ navigation }: Props) {
-  const { setLoggedIn } = useApp();
+  const { register } = useApp();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -35,12 +36,30 @@ export default function SignUpScreen({ navigation }: Props) {
   const hasNumber = /\d/.test(password);
   const hasUpper = /[A-Z]/.test(password);
 
-  const handleSignUp = () => {
+  const handleSignUp = async () => {
+    if (password !== confirmPassword) {
+      Alert.alert('Error', 'Passwords do not match');
+      return;
+    }
+    if (!agreed) {
+      Alert.alert('Error', 'Please agree to the terms');
+      return;
+    }
     setLoading(true);
-    setTimeout(() => {
+    try {
+      await register(email, password, name);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Registration failed';
+      if (msg.includes('email-already-in-use')) {
+        Alert.alert('Registration Failed', 'Email is already registered.');
+      } else if (msg.includes('weak-password')) {
+        Alert.alert('Registration Failed', 'Password is too weak.');
+      } else {
+        Alert.alert('Registration Failed', msg);
+      }
+    } finally {
       setLoading(false);
-      setLoggedIn(true);
-    }, 1200);
+    }
   };
 
   return (

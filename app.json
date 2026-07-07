@@ -1,13 +1,14 @@
 {
   "expo": {
-    "name": "safe-track",
+    "name": "Safe Track",
     "slug": "safe-track",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.safetrack.parent"
     },
     "android": {
       "adaptiveIcon": {
@@ -17,14 +18,16 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.safetrack"
+      "package": "com.safetrack.parent",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "expo-font",
-      "expo-status-bar"
+      "expo-status-bar",
+      "@react-native-firebase/app"
     ]
   }
 }

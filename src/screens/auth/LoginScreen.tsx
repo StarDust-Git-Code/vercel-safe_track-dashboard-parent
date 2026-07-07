@@ -8,6 +8,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Image,
+  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -23,18 +24,32 @@ import Input from '../../components/ui/Input';
 type Props = { navigation: NativeStackNavigationProp<AuthStackParamList, 'Login'> };
 
 export default function LoginScreen({ navigation }: Props) {
-  const { setLoggedIn } = useApp();
+  const { login } = useApp();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
+    if (!email || !password) {
+      Alert.alert('Error', 'Please enter email and password');
+      return;
+    }
     setLoading(true);
-    setTimeout(() => {
+    try {
+      await login(email, password);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Login failed';
+      if (msg.includes('user-not-found') || msg.includes('wrong-password') || msg.includes('invalid-credential')) {
+        Alert.alert('Login Failed', 'Invalid email or password.');
+      } else if (msg.includes('too-many-requests')) {
+        Alert.alert('Too Many Attempts', 'Please try again later.');
+      } else {
+        Alert.alert('Login Failed', msg);
+      }
+    } finally {
       setLoading(false);
-      setLoggedIn(true);
-    }, 1200);
+    }
   };
 
   return (

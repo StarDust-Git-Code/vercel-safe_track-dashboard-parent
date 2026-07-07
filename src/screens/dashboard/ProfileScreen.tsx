@@ -17,7 +17,7 @@ const SETTINGS = [
 ];
 
 export default function ProfileScreen() {
-  const { state, setLoggedIn, setOnboardingComplete } = useApp();
+  const { state, logout } = useApp();
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
@@ -75,7 +75,7 @@ export default function ProfileScreen() {
         {/* Sign Out */}
         <TouchableOpacity
           style={styles.signOutBtn}
-          onPress={() => { setLoggedIn(false); setOnboardingComplete(false); }}
+          onPress={() => logout()}
           activeOpacity={0.8}
         >
           <MaterialIcons name="logout" size={20} color={Colors.error} />
