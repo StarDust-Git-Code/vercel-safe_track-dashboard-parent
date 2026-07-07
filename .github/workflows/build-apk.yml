@@ -32,7 +32,16 @@ jobs:
         run: npm ci
 
       - name: Inject google-services.json
-        run: echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > google-services.json
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          # Write secret safely from env var
+          echo "$GOOGLE_SERVICES_JSON" > google-services.json
+          # Remove markdown codeblock backticks if accidentally copied
+          sed -i 's/```json//g' google-services.json
+          sed -i 's/```//g' google-services.json
+          # Validate it is proper JSON
+          jq . google-services.json > /dev/null
 
       - name: Setup Gradle (with cache)
         uses: gradle/actions/setup-gradle@v4
